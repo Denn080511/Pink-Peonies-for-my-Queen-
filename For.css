@@ -1,0 +1,166 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, #cfd9bd 0%, #b2c0a1 38%, #889e7f 78%, #6f866b 100%);
+}
+
+/* Ambient light: warm glow behind the bouquet, a soft shaft from the top left, and bokeh specks */
+.halo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 50% at 50% 46%, rgba(250, 244, 226, .62), rgba(236, 238, 215, .28) 52%, transparent 76%),
+    linear-gradient(115deg, transparent 28%, rgba(255, 247, 224, .2) 40%, transparent 54%),
+    radial-gradient(ellipse at 50% 108%, rgba(44, 66, 48, .34), transparent 52%),
+    radial-gradient(circle at 18% 70%, rgba(255, 244, 222, .3) 0 3px, transparent 8px),
+    radial-gradient(circle at 84% 60%, rgba(255, 244, 222, .26) 0 4px, transparent 10px),
+    radial-gradient(circle at 26% 28%, rgba(255, 255, 255, .22) 0 3px, transparent 9px),
+    radial-gradient(circle at 74% 20%, rgba(255, 255, 255, .2) 0 5px, transparent 12px),
+    radial-gradient(circle at 62% 82%, rgba(240, 150, 190, .26) 0 4px, transparent 11px),
+    radial-gradient(circle at 36% 88%, rgba(250, 170, 205, .22) 0 3px, transparent 9px),
+    radial-gradient(circle at 90% 34%, rgba(250, 170, 205, .2) 0 3px, transparent 9px);
+}
+
+/* Large faint botanical sprigs give the backdrop depth without competing with the flowers */
+.bot {
+  position: fixed;
+  top: 50%;
+  width: clamp(110px, 28vmin, 280px);
+  fill: #f3ead3;
+  opacity: .2;
+  filter: blur(.8px);
+  z-index: 0;
+  pointer-events: none;
+}
+.bot.l { left: 3%; transform: translateY(-50%) rotate(-8deg); }
+.bot.r { right: 3%; transform: translateY(-50%) scaleX(-1) rotate(-8deg); }
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  z-index: 1;
+}
+#canvas-container:active { cursor: grabbing; }
+canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+/* Double border frame */
+.frame {
+  position: fixed;
+  inset: clamp(10px, 2.2vmin, 22px);
+  border: 2px solid rgba(248, 240, 222, .92);
+  border-radius: 22px;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgba(84, 106, 80, .3),
+    inset 0 0 0 1px rgba(84, 106, 80, .22),
+    inset 0 0 100px rgba(48, 68, 50, .3);
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(248, 240, 222, .55);
+  border-radius: 16px;
+}
+
+/* Corner florals: one drawing, mirrored into all four corners */
+.c {
+  position: fixed;
+  width: clamp(120px, 30vmin, 300px);
+  aspect-ratio: 1 / 1;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(40, 60, 40, .28));
+}
+.c.tl { top: 2px; left: 2px; }
+.c.tr { top: 2px; right: 2px; transform: scaleX(-1); }
+.c.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
+.c.br { bottom: 2px; right: 2px; transform: scale(-1, -1); }
+
+/* Message card: fades in once the bouquet has fully bloomed */
+.card {
+  position: fixed;
+  top: clamp(34px, 7vmin, 70px);
+  left: 50%;
+  z-index: 5;
+  pointer-events: none;
+  text-align: center;
+  color: #fff7f9;
+  opacity: 0;
+  transform: translate(-50%, -10px);
+  transition: opacity 1.6s ease, transform 1.6s ease;
+  text-shadow: 0 2px 14px rgba(140, 30, 80, .35), 0 1px 2px rgba(60, 40, 50, .35);
+  width: min(88vw, 560px);
+}
+.card h1 {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 9vmin, 4.8rem);
+  line-height: 1.05;
+  color: #fff0f6;
+}
+.card p {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1rem, 2.6vmin, 1.35rem);
+  margin-top: .2em;
+  letter-spacing: .02em;
+}
+.card.show { opacity: 1; transform: translate(-50%, 0); }
+
+.hint, .replay {
+  position: fixed;
+  bottom: calc(clamp(26px, 5vmin, 48px) + env(safe-area-inset-bottom));
+  z-index: 5;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(.85rem, 2vmin, 1rem);
+  letter-spacing: .08em;
+  color: #fff4f7;
+  opacity: 0;
+  transition: opacity 1.4s ease .6s;
+}
+.hint {
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-shadow: 0 1px 4px rgba(50, 60, 45, .45);
+  white-space: nowrap;
+}
+.replay {
+  right: clamp(40px, 9vmin, 96px);
+  padding: .45em 1.1em;
+  border: 1px solid rgba(255, 236, 244, .75);
+  border-radius: 999px;
+  background: rgba(214, 64, 124, .28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: pointer;
+  pointer-events: none;
+}
+.replay:hover { background: rgba(214, 64, 124, .45); }
+.replay:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.hint.show, .replay.show { opacity: 1; pointer-events: auto; }
+.hint.show { pointer-events: none; }
+
+@media (max-width: 560px) {
+  .hint { bottom: calc(clamp(70px, 14vmin, 96px) + env(safe-area-inset-bottom)); }
+  .replay { right: 50%; transform: translateX(50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .hint, .replay { transition-duration: .4s; }
+}
